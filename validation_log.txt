@@ -1,0 +1,34 @@
+=== SWYNEX Sensor Monitor Interface Validation Log ===
+Primary input: data/original/practice-data.csv (24 records)
+Parity check vs data/original/mock-input.json: EXACT MATCH
+Valid records: 24/24 | Normal: 11 | Breach: 13
+
+--- Sensor Summary ---
+  voltage     | unit=V    | count= 8 | range=[19, 87] | breaches=4
+  current     | unit=A    | count= 7 | range=[9, 72] | breaches=3
+  temperature | unit=degC | count= 9 | range=[6, 92] | breaches=6
+
+--- Validation Cases (validation-template.csv format) ---
+[PASS] T01 — Normal input
+       Expected: All 24 records in practice-data.csv pass schema, unit, and range checks with 0 errors and match mock-input.json exactly.
+       Observed: 24/24 valid, 0 invalid; normal=11, breach=13; mock-input parity=True.
+[PASS] T02 — Missing or empty input
+       Expected: Reject SYNTH-0001 (value=null) with ERR_MISSING_FIELD; never silently substitute 0.
+       Observed: is_valid=False; ERR_MISSING_FIELD: Missing or empty required field(s): value
+[PASS] T03 — Constraint violation
+       Expected: Reject SYNTH-0002 (current=-5 A) with ERR_VALUE_OUT_OF_RANGE for violating [0.0, 100.0] A.
+       Observed: is_valid=False; ERR_VALUE_OUT_OF_RANGE: -5.0 A outside [0.0, 100.0] A
+[PASS] T04 — Empty record object (extra)
+       Expected: Reject {} and report all 6 missing required fields.
+       Observed: is_valid=False; ERR_MISSING_FIELD: Missing or empty required field(s): sample_id, timestamp, sensor, value, threshold, status
+[PASS] T05 — Unknown sensor and invalid status (extra)
+       Expected: Reject sensor='pressure' and status='archived' with both error codes.
+       Observed: is_valid=False; ERR_UNKNOWN_SENSOR: 'pressure' not in ['current', 'temperature', 'voltage'] | ERR_INVALID_STATUS: 'archived' not in ['closed', 'open', 'pending']
+[PASS] T06 — Invalid timestamp format (extra)
+       Expected: Reject non-ISO-8601 UTC timestamp '01-02-2026 11:00'.
+       Observed: is_valid=False; ERR_INVALID_TIMESTAMP: '01-02-2026 11:00' is not ISO-8601 UTC (YYYY-MM-DDTHH:MM:SSZ)
+[PASS] T07 — Threshold breach check (extra)
+       Expected: SAMPLE-0003 (temperature 71 degC > 56 degC) flagged breach, margin=+15.0.
+       Observed: is_valid=True, alert_state='breach', unit='degC', margin=15.0.
+
+TOTAL CASES PASSED: 7/7

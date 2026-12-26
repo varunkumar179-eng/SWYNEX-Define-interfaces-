@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "label": "SYNTHETIC_TEST_CASES",
+    "description": "Clearly labeled synthetic edge and negative test inputs created to verify virtual sensor interface validation rules (Task 01). Does not represent real sensor hardware or client data.",
+    "created_for": "SWYNEX Embedded Systems Internship - Curriculum V2 / Task 01"
+  },
+  "cases": [
+    {
+      "test_id": "TC-02",
+      "category": "empty_or_missing_input",
+      "description": "Missing required field 'value' (null) — must reject without silently substituting 0.",
+      "payload": {
+        "sample_id": "SYNTH-0001",
+        "timestamp": "2026-01-02T08:00:00Z",
+        "sensor": "voltage",
+        "value": null,
+        "threshold": 60,
+        "status": "open"
+      }
+    },
+    {
+      "test_id": "TC-03",
+      "category": "empty_or_missing_input",
+      "description": "Empty record object — must reject and list all missing required fields.",
+      "payload": {}
+    },
+    {
+      "test_id": "TC-04",
+      "category": "constraint_violation",
+      "description": "Negative current reading (-5 A) violates documented non-negative range [0, 100] A.",
+      "payload": {
+        "sample_id": "SYNTH-0002",
+        "timestamp": "2026-01-02T09:00:00Z",
+        "sensor": "current",
+        "value": -5,
+        "threshold": 50,
+        "status": "open"
+      }
+    },
+    {
+      "test_id": "TC-05",
+      "category": "constraint_violation",
+      "description": "Unsupported sensor type 'pressure' and invalid status 'archived'.",
+      "payload": {
+        "sample_id": "SYNTH-0003",
+        "timestamp": "2026-01-02T10:00:00Z",
+        "sensor": "pressure",
+        "value": 30,
+        "threshold": 50,
+        "status": "archived"
+      }
+    },
+    {
+      "test_id": "TC-06",
+      "category": "constraint_violation",
+      "description": "Invalid timestamp format (not ISO-8601 UTC ending in 'Z').",
+      "payload": {
+        "sample_id": "SYNTH-0004",
+        "timestamp": "01-02-2026 11:00",
+        "sensor": "temperature",
+        "value": 45,
+        "threshold": 55,
+        "status": "pending"
+      }
+    }
+  ]
+}
